@@ -1,6 +1,9 @@
 {
   "domain": "md_browser",
   "name": "MD Browser",
+  "categories": [
+    "productivity_information.documents_photos"
+  ],
   "codeowners": [
     "@Patafoin"
   ],
