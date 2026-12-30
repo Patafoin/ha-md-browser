@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Markdown folder",
+        "description": "Pick a folder as Home Assistant sees it. In Docker this is the path inside the container (a mounted volume); on Home Assistant OS, use /share, /media or a network storage; on Windows or macOS, a full path such as C:\\Docs or /Users/me/Docs. Only Markdown files and the images they show can be read, never anything outside this folder.",
+        "data": {
+          "root": "Folder",
+          "title": "Sidebar title",
+          "icon": "Icon",
+          "admin_only": "Administrators only"
+        },
+        "data_description": {
+          "root": "Absolute path. Hidden files and folders (starting with a dot) are never shown.",
+          "admin_only": "Turn off to let every Home Assistant user read this folder."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the folder",
+        "description": "The sidebar entry and its address stay the same.",
+        "data": {
+          "root": "Folder"
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Enter an absolute path.",
+      "not_found": "This folder does not exist (or is not visible to Home Assistant).",
+      "not_directory": "This is a file, not a folder.",
+      "not_readable": "Home Assistant cannot read this folder.",
+      "forbidden": "Too broad: pick a folder that is neither the whole disk nor the Home Assistant configuration folder (or one of its parents).",
+      "title_required": "Enter a title."
+    },
+    "abort": {
+      "already_configured": "This folder is already set up.",
+      "reconfigure_successful": "Folder changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MD Browser options",
+        "data": {
+          "title": "Sidebar title",
+          "icon": "Icon",
+          "admin_only": "Administrators only"
+        },
+        "data_description": {
+          "admin_only": "Turn off to let every Home Assistant user read this folder."
+        }
+      }
+    },
+    "error": {
+      "title_required": "Enter a title."
+    }
+  },
+  "exceptions": {
+    "root_unavailable": {
+      "message": "The folder is not available (not mounted yet, or not readable). Home Assistant will try again."
+    },
+    "root_invalid": {
+      "message": "The folder can no longer be used. Change it from the integration menu (Reconfigure)."
+    },
+    "url_conflict": {
+      "message": "Another sidebar page already uses this address."
+    }
+  }
+}

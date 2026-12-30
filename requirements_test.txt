@@ -1,0 +1,8 @@
+pytest
+pytest-homeassistant-custom-component
+pytest-asyncio
+homeassistant==2026.2.3
+home-assistant-frontend==20260128.6
+markdown-it-py==4.3.0
+mdit-py-plugins==0.8.0
+nh3==0.3.8

@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un dossier Markdown",
+        "description": "Choisis un dossier tel que Home Assistant le voit. Sous Docker, c'est le chemin dans le container (un volume monté) ; sous Home Assistant OS, utilise /share, /media ou un stockage réseau ; sous Windows ou macOS, un chemin complet comme C:\\Docs ou /Users/moi/Docs. Seuls les fichiers Markdown et les images qu'ils affichent sont lisibles, jamais rien en dehors de ce dossier.",
+        "data": {
+          "root": "Dossier",
+          "title": "Titre dans la barre latérale",
+          "icon": "Icône",
+          "admin_only": "Administrateurs uniquement"
+        },
+        "data_description": {
+          "root": "Chemin absolu. Les fichiers et dossiers cachés (commençant par un point) ne sont jamais affichés.",
+          "admin_only": "Décocher pour ouvrir ce dossier à tous les utilisateurs de Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "title": "Changer de dossier",
+        "description": "L'entrée de la barre latérale et son adresse ne changent pas.",
+        "data": {
+          "root": "Dossier"
+        }
+      }
+    },
+    "error": {
+      "not_absolute": "Indique un chemin absolu.",
+      "not_found": "Ce dossier n'existe pas (ou Home Assistant ne le voit pas).",
+      "not_directory": "C'est un fichier, pas un dossier.",
+      "not_readable": "Home Assistant ne peut pas lire ce dossier.",
+      "forbidden": "Trop large : choisis un dossier qui ne soit ni le disque entier, ni le dossier de configuration de Home Assistant (ni un de ses parents).",
+      "title_required": "Indique un titre."
+    },
+    "abort": {
+      "already_configured": "Ce dossier est déjà configuré.",
+      "reconfigure_successful": "Dossier modifié."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de MD Browser",
+        "data": {
+          "title": "Titre dans la barre latérale",
+          "icon": "Icône",
+          "admin_only": "Administrateurs uniquement"
+        },
+        "data_description": {
+          "admin_only": "Décocher pour ouvrir ce dossier à tous les utilisateurs de Home Assistant."
+        }
+      }
+    },
+    "error": {
+      "title_required": "Indique un titre."
+    }
+  },
+  "exceptions": {
+    "root_unavailable": {
+      "message": "Le dossier n'est pas disponible (pas encore monté, ou illisible). Home Assistant va réessayer."
+    },
+    "root_invalid": {
+      "message": "Le dossier n'est plus utilisable. Change-le depuis le menu de l'intégration (Reconfigurer)."
+    },
+    "url_conflict": {
+      "message": "Une autre page de la barre latérale utilise déjà cette adresse."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got. For a page shown wrongly, a minimal Markdown sample helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MD Browser version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version and installation type
+      placeholder: 2026.12.2, Docker
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Home Assistant logs mentioning md_browser (Settings → System → Logs).
+      render: text

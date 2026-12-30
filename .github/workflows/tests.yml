@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly: the integration relies on Home Assistant internals (custom panel,
+    # signed URLs), so catch a Home Assistant release changing them.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lower bound: the hacs.json minimum (HA 2026.2), pinned in requirements_test.txt.
+          - name: HA 2026.2
+            python: "3.13"
+            install: pip install -r requirements_test.txt
+          # Latest Home Assistant release.
+          - name: HA latest
+            python: "3.14"
+            install: pip install pytest-homeassistant-custom-component home-assistant-frontend markdown-it-py mdit-py-plugins==0.8.0 nh3==0.3.8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: ${{ matrix.install }}
+      # The test tools bring in packages of other integrations (Bluetooth, cameras...), and pip
+      # takes their latest version. Go back to the ones Home Assistant pins, so that a release
+      # that has nothing to do with this integration cannot break its tests.
+      - name: Use the package versions Home Assistant pins
+        run: >-
+          pip install pytest-homeassistant-custom-component
+          -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+      - run: python -m pytest -q
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Syntax
+        run: |
+          node --check custom_components/md_browser/www/md-browser-panel.js
