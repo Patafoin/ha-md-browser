@@ -1,6 +1,6 @@
 # MD Browser for Home Assistant
 
-🇫🇷 [Lire en français](https://github.com/Patafoin/ha-md-browser/blob/main/README.fr.md)
+🇫🇷 [Lire en français](https://github.com/Patafoin/ha-md-browser/blob/main/README.fr.md) · 🇩🇪 [Auf Deutsch lesen](https://github.com/Patafoin/ha-md-browser/blob/main/README.de.md)
 
 [![Marketplace (HACS)](https://img.shields.io/badge/Marketplace%20%28HACS%29-default-41BDF5.svg)](https://hacs.xyz/)
 [![GitHub release](https://img.shields.io/github/v/release/Patafoin/ha-md-browser)](https://github.com/Patafoin/ha-md-browser/releases)
