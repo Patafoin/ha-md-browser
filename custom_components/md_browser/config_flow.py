@@ -8,7 +8,12 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components.frontend import DATA_PANELS
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import BooleanSelector, IconSelector, TextSelector
 from homeassistant.util import slugify
@@ -136,8 +141,8 @@ class MdBrowserConfigFlow(ConfigFlow, domain=DOMAIN):
         return candidate
 
 
-class MdBrowserOptionsFlow(OptionsFlow):
-    """Sidebar title, icon and who may read the folder."""
+class MdBrowserOptionsFlow(OptionsFlowWithReload):
+    """Sidebar title, icon and who may read the folder (saving reloads the entry)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

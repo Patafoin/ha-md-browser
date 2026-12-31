@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+from unittest.mock import patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.md_browser import async_setup_entry
 from custom_components.md_browser.const import (
     CONF_ADMIN_ONLY,
     CONF_ICON,
@@ -15,7 +18,7 @@ from custom_components.md_browser.const import (
     CONF_URL_PATH,
     DOMAIN,
 )
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
@@ -86,15 +89,23 @@ async def test_url_path_made_unique(hass: HomeAssistant, folder: Path, tmp_path:
     assert result["data"][CONF_URL_PATH] == "md-browser-docs-2"
 
 
+def _count_setups():
+    """Patch async_setup_entry to count how many times the entry is set up (reloads)."""
+    return patch("custom_components.md_browser.async_setup_entry", side_effect=async_setup_entry)
+
+
 async def test_options(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {CONF_TITLE: "  Wiki  ", CONF_ICON: "mdi:book", CONF_ADMIN_ONLY: False},
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
+    with _count_setups() as setup:
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONF_TITLE: "  Wiki  ", CONF_ICON: "mdi:book", CONF_ADMIN_ONLY: False},
+        )
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+    # Reloaded exactly once.
+    assert setup.call_count == 1
     assert entry.options == {CONF_TITLE: "Wiki", CONF_ICON: "mdi:book", CONF_ADMIN_ONLY: False}
     assert entry.runtime_data.admin_only is False
     # The sidebar address does not move.
@@ -109,11 +120,36 @@ async def test_reconfigure(hass: HomeAssistant, entry: MockConfigEntry, tmp_path
         result["flow_id"], {CONF_ROOT: "relative"}
     )
     assert result["errors"] == {CONF_ROOT: "not_absolute"}
+    with _count_setups() as setup:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ROOT: str(new)}
+        )
+        assert result["type"] is FlowResultType.ABORT
+        assert result["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
+    # Reloaded exactly once (no update listener reloading it a second time).
+    assert setup.call_count == 1
+    assert entry.data[CONF_ROOT] == str(new)
+    assert entry.runtime_data.root == str(new.resolve())
+
+
+async def test_reconfigure_repairs_failed_entry(
+    hass: HomeAssistant, entry: MockConfigEntry, folder: Path, tmp_path: Path
+) -> None:
+    """A folder that has gone away: pointing the entry at another one sets it up again."""
+    await hass.config_entries.async_unload(entry.entry_id)
+    shutil.rmtree(folder)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    new = tmp_path / "new"
+    new.mkdir()
+    result = await entry.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_ROOT: str(new)}
     )
-    assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
-    assert entry.data[CONF_ROOT] == str(new)
+    assert entry.state is ConfigEntryState.LOADED
     assert entry.runtime_data.root == str(new.resolve())

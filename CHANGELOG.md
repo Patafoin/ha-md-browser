@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+MD Browser is now in the default HACS store: search for it in the Marketplace.
+
+- Changing the folder (Reconfigure) reloads the entry once instead of twice, without the warning Home Assistant logged; the options flow reloads the entry itself (no more update listener).
+- Reconfiguring an entry whose folder had gone away sets it up again.
+
 ## 0.1.0
 
 First version.

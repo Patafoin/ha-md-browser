@@ -92,17 +92,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: MdBrowserConfigEntry) ->
     except ValueError as err:  # another panel already uses this URL
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="url_conflict") from err
 
-    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    # No update listener: the options flow (OptionsFlowWithReload) and the reconfigure flow
+    # (async_update_reload_and_abort) each reload the entry themselves, exactly once.
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: MdBrowserConfigEntry) -> bool:
     async_remove_panel(hass, entry.data[CONF_URL_PATH], warn_if_unknown=False)
     return True
-
-
-async def _async_update_listener(hass: HomeAssistant, entry: MdBrowserConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def _async_register_static(hass: HomeAssistant) -> None:
